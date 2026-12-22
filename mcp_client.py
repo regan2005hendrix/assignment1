@@ -23,6 +23,8 @@ def main():
         stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) as proc:
         init=call(proc,1,'initialize',{'protocolVersion':'2024-11-05','capabilities':{},'clientInfo':{'name':'cityflo-cli','version':'0.1'}})
         assert init['serverInfo']['name']=='cityflo-route-review'
+        proc.stdin.write(json.dumps({'jsonrpc':'2.0','method':'notifications/initialized'})+'\n')
+        proc.stdin.flush()
         tools=call(proc,2,'tools/list')['tools']
         assert args.tool in [t['name'] for t in tools]
         result=call(proc,3,'tools/call',{'name':args.tool,'arguments':json.loads(args.arguments)})

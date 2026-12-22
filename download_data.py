@@ -1,4 +1,4 @@
-"""Fetch the public Cityflo inputs for local use; no dataset is committed."""
+"""Refresh the two public Cityflo CSV inputs for local use."""
 import csv
 from pathlib import Path
 from urllib.request import urlopen

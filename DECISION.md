@@ -2,16 +2,27 @@
 
 ## Verdict
 
-**Flag R-26 and R-33 as persistently late.** R-26 scores **5.5 minutes** and R-33 **5.0 minutes** against the applicable timetable. The ranked worst three are **(1) R-26, (2) R-33, (3) R-27**. R-27 scores **4.0 minutes** and is **not** flagged late; it wins the third review slot over R-37 on the published tie-break. This ranking is a priority list, not a claim that all three failed the lateness line. Investigate the **R-35 Wednesday incident separately**: 19 valid trip observations sum to 975 late minutes on 5 August, despite a 1-minute persistent weekly score.
+**Provisional verdict under the stated REC-114 route proxy: flag R-26 and R-33 as persistently late.** R-26 scores **5.5 minutes** and R-33 **5.0 minutes** against the applicable timetable. The ranked worst three are **(1) R-26, (2) R-33, (3) R-27**. R-27 scores **4.0 minutes** and is **not** flagged late; it wins the third review slot over R-37 on the published tie-break. This ranking is a priority list, not a claim that all three failed the lateness line. Investigate the **R-35 Wednesday incident separately**: 19 valid trip observations sum to 975 late minutes on 5 August, despite a 1-minute persistent weekly score.
 
 These are trip observations, not rider counts or refund amounts. The export contains neither passenger loads nor verified arrival events. Do not multiply by riders or book refunds from this file alone.
 
 The supplied file covers Monday through Sunday, though Priya describes a Friday review. The user chose the full seven-day file as this exercise's reporting week. If the review actually happened before the weekend, the Saturday and Sunday evidence was unavailable then and this retrospective verdict must not be presented as a contemporaneous Friday decision.
 
+**Sensitivity that can change the decision:**
+
+| Departure window | REC-114 interpretation | Worst three | R-14 score and verdict |
+|:---|:---|:---|:---|
+| 3–9 Aug (chosen) | Revised runtime for all trips on listed routes from 5 Aug (route proxy) | R-26 5.5, R-33 5.0, R-27 4.0 | 3.0 min, clear |
+| 3–9 Aug | Revised runtime only for trips provably identified as 4xx (`strict`) | R-14 8.5, R-26 5.5, R-33 5.0 | 8.5 min, late |
+| 3–7 Aug (true Friday cutoff) | Route proxy | R-26 5.5, R-33 5.0, R-14 4.0 | 4.0 min, clear |
+| 3–7 Aug | Provable 4xx only | R-14 8.5, R-26 5.5, R-33 5.0 | 8.5 min, late |
+
+No supplied field proves which vehicles are 4xx: `vehicle_series` has only the two-digit values `01`–`40` and matches the route-number suffix on all **5,292** rows; `schedule_v2.csv` joins by route, not vehicle. Thus `strict` applies **zero** revisions and the chosen route proxy applies **188** valid trip revisions. Neither interpretation proves the physical vehicle classes. The proxy is a reconciliation assumption, not a verified implementation of the vehicle-specific directive; obtaining the missing mapping could change the official verdict. The Friday rows are a counterfactual for timing, not the chosen result.
+
 ## Reproducible rule
 
 1. Use scheduled departures from **2026-08-03 through 2026-08-09**, local time. Convert device-reported arrival to India Standard Time using `tz_offset`; compare its actual runtime with the planned runtime. A route's daily median is the median of its valid trip lateness values. Its weekly score is the median of those seven daily medians, giving each day one vote. Negative values remain negative; do not truncate early arrivals to zero.
-2. For routes listed in `schedule_v2.csv`, use `revised_runtime_min` starting on that row's `effective_date` as the available route-level proxy for signed REC-114. R-14 gets 53 minutes and R-27 gets 45 minutes from 5 August. This is a **proxy**, because the export's `vehicle_series` contains only `01`–`40`; it cannot identify a 4xx vehicle. The strict interpretation (no provable 4xx matches) is shown below.
+2. For routes listed in `schedule_v2.csv`, use `revised_runtime_min` starting on that row's `effective_date` as the available route-level proxy for signed REC-114. R-14 gets 53 minutes and R-27 gets 45 minutes from 5 August. This is a **proxy**, because the export's `vehicle_series` contains only `01`–`40`; it cannot identify a 4xx vehicle. The strict interpretation (no provable 4xx matches) is shown above.
 3. Reject unparseable timestamps and actual runtimes below 10 or above 180 minutes. Do not silently fix `08:60` or accept trips arriving before departure. One `+00:00` device stamp is converted to IST rather than discarded.
 4. A route is **late at a score of at least 5 minutes**. Rank all routes by descending weekly score, then descending share of valid trips at least 5 minutes late, then route code. The third slot can therefore be a route that is below the flagging threshold. The incident list is separate from the persistent ranking.
 
