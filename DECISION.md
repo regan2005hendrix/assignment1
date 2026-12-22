@@ -64,7 +64,7 @@ The score is minutes late against the applicable timetable. “Late trips” cou
 | 39 | R-29 | not late | -1.0 | 151 | 11 |
 | 40 | R-06 | not late | -1.5 | 117 | 7 |
 
-Trip ID links open the public source CSV; use the MCP 	rip_evidence tool for the exact computed record.
+Trip ID links open the bundled CSV at the cited line; use the MCP `trip_evidence` tool for the computed record.
 
 ## Calls I would defend in the review
 
@@ -72,7 +72,7 @@ Trip ID links open the public source CSV; use the MCP 	rip_evidence tool for the
 
 **Rule.** From 5 August, use the revised runtime for the two route codes listed in `schedule_v2.csv`; use the export runtime before then. A fresh file with an explicit 4xx vehicle identity should instead apply the revision only to those trips. This implements the signed reconciliation instruction using the only join key in the supplied files.
 
-**Case it breaks on.** [T1-01701](https://careers.cityflo.com/takehomes/ai-engineer/data/trips.csv), R-14 on 5 August, is 8 minutes late against its 45-minute export runtime but on time against the 53-minute revision. We cannot prove that vehicle `14` was 4xx. The route proxy could clear a genuinely late non-4xx trip. I keep it because ignoring a signed revised timetable would make the review irreconcilable with ops' current numbers. The 85 valid R-14 trips from 5–9 August have **674 aggregate late minutes** against export runtimes and **14** against the revision, a **660-minute** calculation swing.
+**Case it breaks on.** [T1-01701](data/trips.csv#L1702), R-14 on 5 August, is 8 minutes late against its 45-minute export runtime but on time against the 53-minute revision. We cannot prove that vehicle `14` was 4xx. The route proxy could clear a genuinely late non-4xx trip. I keep it because ignoring a signed revised timetable would make the review irreconcilable with ops' current numbers. The 85 valid R-14 trips from 5–9 August have **674 aggregate late minutes** against export runtimes and **14** against the revision, a **660-minute** calculation swing.
 
 **Cost and payer.** Under the literal no-match interpretation, R-14's score is **8.5 minutes**, rank **1**, and late. Under the chosen proxy it is **3.0 minutes**, rank **6**, and clear. If these buses were not 4xx, the rider refund and trust side bears the risk of an incorrect clear; if they were, an export-based flag would unfairly hit the R-14 depot head's incentive. R-27's revised benchmark also affects the third review slot.
 
@@ -82,7 +82,7 @@ Trip ID links open the public source CSV; use the MCP 	rip_evidence tool for the
 
 **Rule.** Use the median of each route's daily medians for the weekly ranking; never delete a genuine bad day from the evidence. A one-day surge gets an incident review even if it does not establish persistent lateness.
 
-**Case it breaks on.** R-35's [T1-04505](https://careers.cityflo.com/takehomes/ai-engineer/data/trips.csv) is part of a day when all **19** valid R-35 trips were heavily late: Wednesday's median is **52 minutes**, versus **0–2 minutes** on the other six days. The route's weekly score is only **1 minute**, so the rule clears R-35 despite a serious rider-facing day. The ops note says the western corridor diverted for roughly 35 minutes in the Wednesday morning, but it does not identify R-35 and the spike extends into the evening. I will not assign that note to R-35 as a proven explanation.
+**Case it breaks on.** R-35's [T1-04505](data/trips.csv#L4506) is part of a day when all **19** valid R-35 trips were heavily late: Wednesday's median is **52 minutes**, versus **0–2 minutes** on the other six days. The route's weekly score is only **1 minute**, so the rule clears R-35 despite a serious rider-facing day. The ops note says the western corridor diverted for roughly 35 minutes in the Wednesday morning, but it does not identify R-35 and the spike extends into the evening. I will not assign that note to R-35 as a proven explanation.
 
 **Cost and payer.** Those 19 Wednesday observations sum to **975 late minutes**; affected riders and the refund queue could pay for a quiet weekly label. A simple trip mean, **8.05 minutes**, would instead put R-35 at the top and risk costing its depot head an on-time incentive for six normal days. Keep the incident visible and ask for rider or dispatch corroboration before refund decisions.
 
@@ -102,17 +102,17 @@ Trip ID links open the public source CSV; use the MCP 	rip_evidence tool for the
 
 **Rule.** Rank all 40 routes by score; when scores tie, use the proportion of valid trips at least five minutes late, then route code. Label lateness separately using the five-minute score line.
 
-**Case it breaks on.** R-27 and R-37 both score **4.0** minutes. R-27's **70/143 = 49.0%** late observations narrowly beat R-37's **50/105 = 47.6%**. [T1-03432](https://careers.cityflo.com/takehomes/ai-engineer/data/trips.csv) is exactly five minutes late only under R-27's revised 45-minute runtime; its export runtime of 50 minutes would call it on time. The tie-break is sensitive to REC-114 and two disputed R-27 boundary trips could reverse the order. I still publish one order so the third drilldown slot is actionable.
+**Case it breaks on.** R-27 and R-37 both score **4.0** minutes. R-27's **70/143 = 49.0%** late observations narrowly beat R-37's **50/105 = 47.6%**. [T1-03432](data/trips.csv#L3433) is exactly five minutes late only under R-27's revised 45-minute runtime; its export runtime of 50 minutes would call it on time. The tie-break is sensitive to REC-114 and two disputed R-27 boundary trips could reverse the order. I still publish one order so the third drilldown slot is actionable.
 
 **Cost and payer.** R-27 gets the third review slot while R-37 waits, although neither depot is formally flagged late. R-27's **70** late trip observations should reach the rider-support investigation queue; R-37 has **50**. These are different trip volumes and do not measure people. Treating third place as a failed KPI would unfairly charge R-27's depot head; the memo explicitly forbids that reading.
 
-**What changes the call.** Proof that at least two of R-27's five-minute observations such as T1-03432 and [T1-03532](https://careers.cityflo.com/takehomes/ai-engineer/data/trips.csv) should use the export schedule, or a verified passenger-load denominator for ranking rider exposure. Either could put R-37 third.
+**What changes the call.** Proof that at least two of R-27's five-minute observations such as T1-03432 and [T1-03532](data/trips.csv#L3533) should use the export schedule, or a verified passenger-load denominator for ranking rider exposure. Either could put R-37 third.
 
 ### 5. Reject impossible records, adjust the UTC stamp
 
 **Rule.** Parse timestamps exactly; convert offset-stamped arrivals to IST; reject malformed arrivals and travel durations outside 10–180 minutes. Keep an exclusion count and trip-level reason.
 
-**Case it breaks on.** [T1-01691](https://careers.cityflo.com/takehomes/ai-engineer/data/trips.csv) appears to complete a R-14 trip in **−5 minutes** and is removed; it could instead be a badly stamped real delay, so exclusion loses potential rider evidence. [T1-02864](https://careers.cityflo.com/takehomes/ai-engineer/data/trips.csv) says `+00:00`; conversion gives a **48-minute** runtime and **−2 minutes** lateness, while naive wall-clock subtraction says **−332 minutes**. A mislabeled offset would make that adjustment wrong. I keep both deterministic checks because impossible travel and a coherent UTC stamp are stronger evidence than the raw wall clocks alone.
+**Case it breaks on.** [T1-01691](data/trips.csv#L1692) appears to complete a R-14 trip in **−5 minutes** and is removed; it could instead be a badly stamped real delay, so exclusion loses potential rider evidence. [T1-02864](data/trips.csv#L2865) says `+00:00`; conversion gives a **48-minute** runtime and **−2 minutes** lateness, while naive wall-clock subtraction says **−332 minutes**. A mislabeled offset would make that adjustment wrong. I keep both deterministic checks because impossible travel and a coherent UTC stamp are stronger evidence than the raw wall clocks alone.
 
 **Cost and payer.** **42/5,292 rows (0.79%)** are excluded. Affected riders could be missed if bad device records conceal real lateness; depot heads could be penalized if impossible records are accepted as truth. The one adjusted UTC trip is retained.
 

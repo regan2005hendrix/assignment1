@@ -5,7 +5,3 @@ __pycache__/
 *.log
 session*.jsonl
 transcript*.jsonl
-data/
-BRIEF.md
-HANDOFF.md
-DATA_GUIDE.md
