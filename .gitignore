@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+*.log
+session*.jsonl
+transcript*.jsonl
+data/
+BRIEF.md
+HANDOFF.md
+DATA_GUIDE.md
